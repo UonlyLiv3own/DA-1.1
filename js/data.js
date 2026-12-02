@@ -27,59 +27,78 @@
     return txt(v);
   };
   const C = {
-    stt: 0,
-    name: 1,
-    house: 8,
-    street: 9,
-    ward: 10,
-    address: 11,
-    map: 12,
-    parcel: 13,
-    area: 15,
-    land: 30,
-    building: 36,
-    trees: 37,
-    moving: 38,
-    support1: 39,
-    support2: 40,
-    support3: 41,
-    support4: 42,
-    base: 43,
-    reward: 44,
-    total: 45,
-    consent: 46,
-    clearance: 47,
-    pa: 48,
-    paDate: 49,
-    decision: 50,
-    decisionDate: 51,
-    payDate: 52,
-    paid: 53,
-    bankDate: 54,
-    bankAmount: 55,
-    rewardDate: 56,
-    rewardPaid: 57,
+    stt: 0,           // A
+    paCode: 1,        // B - PA mới
+    name: 2,          // C
+    house: 9,         // J
+    street: 10,       // K
+    ward: 11,         // L
+    address: 12,      // M
+    map: 13,          // N
+    parcel: 14,       // O
+    area: 16,         // Q
+    land: 31,         // AF
+    building: 37,     // AL
+    trees: 38,        // AM
+    moving: 39,       // AN
+    support1: 40,     // AO
+    support2: 41,     // AP
+    support3: 42,     // AQ
+    support4: 43,     // AR
+    base: 44,         // AS
+    reward: 45,       // AT
+    total: 46,        // AU
+    consent: 47,      // AV
+    clearance: 48,    // AW
+    pa: 49,           // AX
+    paDate: 50,       // AY
+    decision: 51,     // AZ
+    decisionDate: 52, // BA
+    payDate: 53,      // BB
+    paid: 54,         // BC
+    bankDate: 55,     // BD
+    bankAmount: 56,   // BE
+    rewardDate: 57,   // BF
+    rewardPaid: 58    // BG
   };
   function parse(book) {
     const sh = book.Sheets[S];
     if (!sh)
       throw Error('Không tìm thấy sheet "' + S + '". File chỉ đọc sheet này.');
-    const raw = XLSX.utils.sheet_to_json(sh, {
-      header: 1,
-      defval: null,
-      raw: true,
-    });
+
+    const raw = XLSX.utils.sheet_to_json(sh, { header: 1, defval: "" });
+
+    const oldFormat = txt(raw[4]?.[1]) === "Họ và tên";
+    const newFormat =
+      txt(raw[5]?.[1]) === "PA" && txt(raw[5]?.[2]) === "Họ và tên";
+
+    if (!oldFormat && !newFormat) {
+      throw new Error(
+        "Cấu trúc báo cáo đã thay đổi. Vui lòng kiểm tra mapping."
+      );
+    }
+
+    const offset = newFormat ? 1 : 0;
+    const startRowIndex = newFormat ? START : START - 1; // chỉnh nếu file mới lùi xuống 1 dòng
     const out = [];
-    for (let i = START - 1; i < raw.length; i++) {
-      const r = raw[i] || [],
-        stt = r[C.stt],
-        name = txt(r[C.name]);
+
+    for (let i = startRowIndex; i < raw.length; i++) {
+      const r = raw[i] || [];
+      const stt = r[C.stt];
+      const name = txt(r[C.name + offset]);
+
       if (!/^\d+$/.test(txt(stt)) || !name) continue;
-      const get = (k) => r[C[k]];
+
+      const get = (k) => {
+        if (k === "stt") return r[C.stt];
+        if (k === "paCode") return newFormat ? r[1] : "";
+        return r[C[k] + offset];
+      };
       const money = (k) => num(get(k));
       out.push({
         id: txt(stt),
         row: i + 1,
+        paCode: newFormat ? txt(r[1]) : "",
         name,
         address:
           txt(get("address")) ||
@@ -138,7 +157,7 @@
       }
     }
     const res = await fetch(
-      (document.body.dataset.root || "") + "data/du-toan.xlsx",
+      (document.body.dataset.root || "") + "data/du-toan.xlsx"
     );
     if (!res.ok) throw Error("Không tải được data/du-toan.xlsx");
     rows = parse(XLSX.read(await res.arrayBuffer(), { type: "array" }));
