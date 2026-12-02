@@ -340,11 +340,13 @@ body[data-view="report"] .legal-track div {height:100%;background:#20b695;}
 body[data-view="report"] .legal-card small {color:#8edfc7;}
 body[data-view="report"] .check-line {display:flex;justify-content:space-between;gap:16px;padding:10px 0;flex-wrap:wrap;}
 body[data-view="report"] .report-check hr {border:0;border-top:1px solid #354962;margin:14px 0;}
+body[data-view="report"] .report-check h1 {color:#b5d4fc; letter-spacing: 0.05em;}
 body[data-view="report"] .check-summary {background:#182942;padding:16px;border-radius:12px;}
 body[data-view="report"] .check-summary > strong {display:block;font-size:24px;margin:10px 0;}
 body[data-view="report"] .check-warn {color:#f3bd62;}
 body[data-view="report"] .check-ok {color:#8edfc7;}
 body[data-view="report"] .report-check summary {cursor:pointer;color:#a6c2e6;margin:12px 0;}
+body[data-view="report"] .panel.report-check {padding:30px 40px 20px;}
 @media(max-width:600px){body[data-view="report"] .legal-grid {grid-template-columns:1fr;}}
 
 .footer {

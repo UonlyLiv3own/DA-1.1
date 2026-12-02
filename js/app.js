@@ -37,7 +37,7 @@
     return `<div class="field"><span>${esc(label)}</span><strong>${esc(value ?? "—") || "—"}</strong></div>`;
   }
   function tag(r) {
-    return `<span class="tag" id="${r.consent === "Đã đánh dấu Đồng ý" ? "ok" : "no"}">${esc(r.consent)}</span>`;
+    return `<span class="tag ${r.consent === "Đồng ý" ? "ok" : "no"}">${esc(r.consent)}</span>`;
   }
   function reportChecks(s) {
     const progress = (label, n) => {
@@ -47,7 +47,7 @@
     const line = (label, value) =>
       `<div class="check-line"><span>${label}</span><strong>${fmt(value)}</strong></div>`;
     return `<section class="panel report-legal"><h2>Tiến độ pháp lý</h2><div class="legal-grid">${progress("Có phương án", s.paCount)}${progress("Có quyết định", s.decisionCount)}</div><p class="muted">Đếm theo số PA/QĐ đã ghi trong Excel; không xác nhận hiệu lực pháp lý.</p></section>
-    <section class="panel report-check"><h2>Kiểm tra tính nhất quán dữ liệu</h2><h3>Đối chiếu cơ cấu kinh phí</h3>
+    <section class="panel report-check"><h1>Kiểm tra tính nhất quán dữ liệu</h1><h3>Đối chiếu cơ cấu kinh phí</h3><hr>
     ${line("Bồi thường về đất", s.land)}${line("Nhà, công trình", s.building)}${line("Cây trồng, tài sản khác", s.trees)}${line("Tháo dỡ, di chuyển", s.moving)}${line("Các khoản hỗ trợ khác", s.support)}
     <hr>${line("Cộng các khoản thành phần", s.componentTotal)}${line("Tổng trước thưởng tại " + (D.rows[0]?.baseColumn || "Excel"), s.base)}<hr>
     <div class="check-summary"><span>Chênh lệch (tổng trước thưởng − thành phần)</span><strong class="${s.mismatches.length ? "check-warn" : "check-ok"}">${fmt(s.difference)}</strong><div class="check-line"><span>Trường hợp cần kiểm tra</span><b>${s.mismatches.length} / ${s.count}</b></div></div>
@@ -65,7 +65,7 @@
     const s = D.stats(D.rows);
     if (view === "overview") {
       $("content").innerHTML =
-        `<div class="cards">${kpi("Tổng trường hợp", s.count)}${kpi("Tổng dự toán", fmt(s.total), "Bao gồm thưởng")}${kpi("Bồi thường, hỗ trợ", fmt(s.base), "Chưa gồm thưởng")}${kpi("Thưởng bàn giao", fmt(s.reward))}</div><div class="cols"><section class="panel"><h2>Tình trạng đồng thuận</h2><div class="bar"><div class="yes" style="width:${s.count ? (s.yes / s.count) * 100 : 0}%"></div><div class="no" style="width:${s.count ? (s.no / s.count) * 100 : 0}%"></div></div><div class="legend"><span><i class="dot yesdot"></i>Đã đánh dấu đồng ý: ${s.yes}</span><span><i class="dot nodot"></i>Chưa đánh dấu: ${s.no}</span></div><p class="muted">Trạng thái lấy trực tiếp từ dấu X cột AU. Chưa đánh dấu không mặc nhiên đồng nghĩa với phản đối.</p></section><section class="panel"><h2>Diện giải tỏa</h2><div class="details">${field("Một phần", s.partial + " trường hợp")}${field("Toàn phần", s.full + " trường hợp")}</div></section></div><section class="panel"><h2>Cơ cấu kinh phí</h2><div class="details">${field("Đất", fmt(s.land))}${field("Nhà, công trình", fmt(s.building))}${field("Bồi thường, hỗ trợ trước thưởng", fmt(s.base))}${field("Thưởng bàn giao", fmt(s.reward))}</div><div class="notice">Các trường BA–BF có dữ liệu liên quan đến chi trả, nhưng chưa xác minh quy tắc cộng và trạng thái xác nhận. Dashboard chưa hiển thị Đã chi / Chưa chi như số liệu giải ngân chính thức.</div></section><section class="panel"><h2>Hồ sơ tiêu biểu</h2>${table(D.rows.slice(0, 10))}<p><a class="btn" href="${listUrl}">Xem tất cả hồ sơ</a></p></section>`;
+        `<div class="cards">${kpi("Tổng trường hợp", s.count)}${kpi("Tổng dự toán", fmt(s.total), "Bao gồm thưởng")}${kpi("Bồi thường, hỗ trợ", fmt(s.base), "Chưa gồm thưởng")}${kpi("Thưởng bàn giao", fmt(s.reward))}</div><div class="cols"><section class="panel"><h2>Tình trạng đồng thuận</h2><div class="bar"><div class="yes" style="width:${s.count ? (s.yes / s.count) * 100 : 0}%"></div><div class="no" style="width:${s.count ? (s.no / s.count) * 100 : 0}%"></div></div><div class="legend"><span><i class="dot yesdot"></i>Đã đánh dấu đồng ý: ${s.yes}</span><span><i class="dot nodot"></i>Chưa đánh dấu: ${s.no}</span></div><p class="muted">Trạng thái lấy trực tiếp từ dấu X cột đồng thuận. Chưa đánh dấu không mặc nhiên đồng nghĩa với phản đối.</p></section><section class="panel"><h2>Diện giải tỏa</h2><div class="details">${field("Một phần", s.partial + " trường hợp")}${field("Toàn phần", s.full + " trường hợp")}</div></section></div><section class="panel"><h2>Cơ cấu kinh phí</h2><div class="details">${field("Đất", fmt(s.land))}${field("Nhà, công trình", fmt(s.building))}${field("Bồi thường, hỗ trợ trước thưởng", fmt(s.base))}${field("Thưởng bàn giao", fmt(s.reward))}</div><div class="notice">Các trường chi trả có dữ liệu liên quan đến chi trả, nhưng chưa xác minh quy tắc cộng và trạng thái xác nhận. Dashboard chưa hiển thị Đã chi / Chưa chi như số liệu giải ngân chính thức.</div></section><section class="panel"><h2>Hồ sơ tiêu biểu</h2>${table(D.rows.slice(0, 10))}<p><a class="btn" href="${listUrl}">Xem tất cả hồ sơ</a></p></section>`;
     } else if (view === "list") {
       $("content").innerHTML =
         `<section class="panel"><div class="filters"><input id="search" type="search" placeholder="Tìm tên, địa chỉ, số PA/QĐ, số tờ/thửa…"><select id="status"><option value="">Tất cả trạng thái</option><option value="yes">Đã đánh dấu đồng ý</option><option value="no">Chưa đánh dấu đồng ý</option></select><select id="clearance"><option value="">Tất cả diện giải tỏa</option><option value="Một phần">Một phần</option><option value="Toàn phần">Toàn phần</option></select></div><div id="result"></div></section>`;
@@ -82,8 +82,8 @@
                 .includes(q)) &&
             (!st ||
               (st === "yes"
-                ? r.consent === "Đã đánh dấu Đồng ý"
-                : r.consent !== "Đã đánh dấu Đồng ý")) &&
+                ? r.consent === "Đồng ý"
+                : r.consent !== "Đồng ý")) &&
             (!cl || r.clearance === cl),
         );
         $("result").innerHTML =
@@ -103,10 +103,9 @@
         return;
       }
       $("content").innerHTML =
-        `<p><a href="${listUrl}">← Quay lại danh sách</a></p><section class="panel"><h2>${esc(r.name)}</h2><div class="details">${field("STT dự toán", r.id)}${field("Trạng thái", r.consent)}${field("Địa chỉ", r.address)}${field("Phường", r.ward)}${field("Số tờ", r.map)}${field("Số thửa", r.parcel)}${field("Diện tích giải tỏa", r.area + " m²")}${field("Diện giải tỏa", r.clearance)}${field("Số PA", r.pa)}${field("Ngày PA", r.paDate)}${field("Số QĐ", r.decision)}${field("Ngày QĐ", r.decisionDate)}</div></section><section class="panel"><h2>Chi tiết dự toán</h2><div class="details">${field("Bồi thường, hỗ trợ đất", fmt(r.land))}${field("Nhà, công trình", fmt(r.building))}${field("Cây trồng, tài sản khác", fmt(r.trees))}${field("Tháo dỡ, di chuyển", fmt(r.moving))}${r.support.map((v, i) => field(["Tự lo chỗ ở mới", "Suất tái định cư tối thiểu", "Gia đình có công / ổn định đời sống", "Di dời mồ mả / hỗ trợ di chuyển"][i], fmt(v))).join("")}${field("Tổng trước thưởng", fmt(r.base))}${field("Thưởng bàn giao", fmt(r.reward))}${field("Tổng bao gồm thưởng", fmt(r.total))}</div></section><section class="panel"><h2>Thông tin chi trả ghi nhận trong file</h2><div class="notice">Các giá trị dưới đây là dữ liệu nguyên trạng từ Excel, chưa xác minh là khoản thanh toán thực tế đã hoàn tất. Không tự cộng số tiền gửi ngân hàng vào số tiền chi.</div><div class="details">${field("Ngày chi BTHT", r.payDate)}${field("Số tiền BTHT (BB)", fmt(r.paid))}${field("Ngày gửi NH", r.bankDate)}${field("Số tiền gửi NH (BD)", fmt(r.bankAmount))}${field("Ngày chi thưởng", r.rewardDate)}${field("Số tiền thưởng (BF)", fmt(r.rewardPaid))}</div></section>`;
+        `<p><a href="${listUrl}">← Quay lại danh sách</a></p><section class="panel"><h2>${esc(r.name)}</h2><div class="details">${field("STT dự toán", r.id)}${field("Trạng thái", r.consent)}${field("Địa chỉ", r.address)}${field("Phường", r.ward)}${field("Số tờ", r.map)}${field("Số thửa", r.parcel)}${field("Diện tích giải tỏa", r.area + " m²")}${field("Diện giải tỏa", r.clearance)}${field("Số PA", r.pa)}${field("Ngày PA", r.paDate)}${field("Số QĐ", r.decision)}${field("Ngày QĐ", r.decisionDate)}</div></section><section class="panel"><h2>Chi tiết dự toán</h2><div class="details">${field("Bồi thường, hỗ trợ đất", fmt(r.land))}${field("Nhà, công trình", fmt(r.building))}${field("Cây trồng, tài sản khác", fmt(r.trees))}${field("Tháo dỡ, di chuyển", fmt(r.moving))}${r.support.map((v, i) => field(["Tự lo chỗ ở mới", "Suất tái định cư tối thiểu", "Gia đình có công / ổn định đời sống", "Di dời mồ mả / hỗ trợ di chuyển"][i], fmt(v))).join("")}${field("Tổng trước thưởng", fmt(r.base))}${field("Thưởng bàn giao", fmt(r.reward))}${field("Tổng bao gồm thưởng", fmt(r.total))}</div></section><section class="panel"><h2>Thông tin chi trả ghi nhận trong file</h2><div class="notice">Các giá trị dưới đây là dữ liệu nguyên trạng từ Excel, chưa xác minh là khoản thanh toán thực tế đã hoàn tất. Không tự cộng số tiền gửi ngân hàng vào số tiền chi.</div><div class="details">${field("Ngày chi BTHT", r.payDate)}${field("Số tiền BTHT", fmt(r.paid))}${field("Ngày gửi NH", r.bankDate)}${field("Số tiền gửi NH", fmt(r.bankAmount))}${field("Ngày chi thưởng", r.rewardDate)}${field("Số tiền thưởng", fmt(r.rewardPaid))}</div></section>`;
     } else if (view === "report") {
-      $("content").innerHTML =
-        `<div class="cards">
+      $("content").innerHTML = `<div class="cards">
           ${kpi("Trường hợp", s.count)}
           ${kpi("Dự toán", fmt(s.total))}
           ${kpi("Đã đánh dấu đồng ý", s.yes)}
@@ -126,19 +125,23 @@
             <button class="btn" onclick="window.print()">In / lưu PDF</button>
             <a class="btn secondary" href="${listUrl}">Xem danh sách</a>
           </div>
-          <div class="notice">Đây là báo cáo dự toán từ DT xử lý, chưa phải báo cáo giải ngân đã đối soát. Chỉ tiêu đồng thuận dựa trên dấu X ở cột AU.</div>
+          <div class="notice">Đây là báo cáo dự toán từ DT xử lý, chưa phải báo cáo giải ngân đã đối soát. Chỉ tiêu đồng thuận dựa trên dấu X ở cột đồng thuận.</div>
         </section>${reportChecks(s)}`;
     }
   }
   function table(rows) {
-    return `<div class="table-scroll">
+    return `<div class="tablewrap">
     <table>
       <thead>
         <tr><th>STT</th><th>Họ tên</th><th>Địa chỉ</th><th>Diện tích (m²)</th><th>Trạng thái</th><th class="right">Tổng dự toán</th><th>Chi tiết</th></tr>
       </thead>
       
-      <tbody>${rows.map((r) => 
-        `<tr><td>${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.address)}</td><td>${r.area.toLocaleString("vi-VN")}</td><td>${tag(r)}</td><td class="right">${fmt(r.total)}</td><td><a href="${detailUrl}?id=${encodeURIComponent(r.id)}">Xem chi tiết →</a></td></tr>`).join("")}
+      <tbody>${rows
+        .map(
+          (r) =>
+            `<tr><td>${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.address)}</td><td>${r.area.toLocaleString("vi-VN")}</td><td>${tag(r)}</td><td class="right">${fmt(r.total)}</td><td><a href="${detailUrl}?id=${encodeURIComponent(r.id)}">Xem →</a></td></tr>`,
+        )
+        .join("")}
       </tbody>
     </table></div>`;
   }
