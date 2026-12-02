@@ -329,6 +329,24 @@ input[type="search"] {
   font-size: 13px;
   margin: 14px 0;
 }
+
+/* Chỉ trang báo cáo lãnh đạo */
+body[data-view="report"] .legal-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+body[data-view="report"] .legal-card {background:#182942;border-radius:12px;padding:16px;display:grid;gap:10px;}
+body[data-view="report"] .legal-card span {color:#a6c2e6;}
+body[data-view="report"] .legal-card strong {font-size:24px;}
+body[data-view="report"] .legal-track {height:8px;background:#35445c;border-radius:8px;overflow:hidden;}
+body[data-view="report"] .legal-track div {height:100%;background:#20b695;}
+body[data-view="report"] .legal-card small {color:#8edfc7;}
+body[data-view="report"] .check-line {display:flex;justify-content:space-between;gap:16px;padding:10px 0;flex-wrap:wrap;}
+body[data-view="report"] .report-check hr {border:0;border-top:1px solid #354962;margin:14px 0;}
+body[data-view="report"] .check-summary {background:#182942;padding:16px;border-radius:12px;}
+body[data-view="report"] .check-summary > strong {display:block;font-size:24px;margin:10px 0;}
+body[data-view="report"] .check-warn {color:#f3bd62;}
+body[data-view="report"] .check-ok {color:#8edfc7;}
+body[data-view="report"] .report-check summary {cursor:pointer;color:#a6c2e6;margin:12px 0;}
+@media(max-width:600px){body[data-view="report"] .legal-grid {grid-template-columns:1fr;}}
+
 .footer {
   display: flex;
   color: #8fa2bd;

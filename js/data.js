@@ -69,8 +69,7 @@
     const raw = XLSX.utils.sheet_to_json(sh, { header: 1, defval: "" });
 
     const oldFormat = txt(raw[4]?.[1]) === "Họ và tên";
-    const newFormat =
-      txt(raw[5]?.[1]) === "PA" && txt(raw[5]?.[2]) === "Họ và tên";
+    const newFormat = txt(raw[5]?.[1]) === "PA" && txt(raw[5]?.[2]) === "Họ và tên";
 
     if (!oldFormat && !newFormat) {
       throw new Error(

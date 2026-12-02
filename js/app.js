@@ -39,6 +39,21 @@
   function tag(r) {
     return `<span class="tag" id="${r.consent === "Đã đánh dấu Đồng ý" ? "ok" : "no"}">${esc(r.consent)}</span>`;
   }
+  function reportChecks(s) {
+    const progress = (label, n) => {
+      const pct = s.count ? (n / s.count) * 100 : 0;
+      return `<div class="legal-card"><span>${label}</span><strong>${n} / ${s.count}</strong><div class="legal-track"><div style="width:${pct}%"></div></div><small>${pct.toLocaleString("vi-VN", { maximumFractionDigits: 2 })}%</small></div>`;
+    };
+    const line = (label, value) =>
+      `<div class="check-line"><span>${label}</span><strong>${fmt(value)}</strong></div>`;
+    return `<section class="panel report-legal"><h2>Tiến độ pháp lý</h2><div class="legal-grid">${progress("Có phương án", s.paCount)}${progress("Có quyết định", s.decisionCount)}</div><p class="muted">Đếm theo số PA/QĐ đã ghi trong Excel; không xác nhận hiệu lực pháp lý.</p></section>
+    <section class="panel report-check"><h2>Kiểm tra tính nhất quán dữ liệu</h2><h3>Đối chiếu cơ cấu kinh phí</h3>
+    ${line("Bồi thường về đất", s.land)}${line("Nhà, công trình", s.building)}${line("Cây trồng, tài sản khác", s.trees)}${line("Tháo dỡ, di chuyển", s.moving)}${line("Các khoản hỗ trợ khác", s.support)}
+    <hr>${line("Cộng các khoản thành phần", s.componentTotal)}${line("Tổng trước thưởng tại " + (D.rows[0]?.baseColumn || "Excel"), s.base)}<hr>
+    <div class="check-summary"><span>Chênh lệch (tổng trước thưởng − thành phần)</span><strong class="${s.mismatches.length ? "check-warn" : "check-ok"}">${fmt(s.difference)}</strong><div class="check-line"><span>Trường hợp cần kiểm tra</span><b>${s.mismatches.length} / ${s.count}</b></div></div>
+    <p class="muted">Đối chiếu từng dòng, dung sai dưới 1 đồng. Không tự điều chỉnh số liệu Excel. Chênh lệch tăng và giảm có thể bù trừ nhau.</p>
+    ${s.mismatches.length ? `<details><summary>Xem ${s.mismatches.length} trường hợp chênh lệch</summary><div class="tablewrap"><table><thead><tr><th>STT</th><th>Dòng Excel</th><th>Thành phần</th><th>Trước thưởng</th><th>Chênh lệch</th></tr></thead><tbody>${s.mismatches.map((r) => `<tr><td><a href="${detailUrl}?id=${encodeURIComponent(r.id)}">${esc(r.id)}</a></td><td>${r.row}</td><td>${fmt(r.components)}</td><td>${fmt(r.base)}</td><td>${fmt(r.difference)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}</section>`;
+  }
   function render() {
     if ($("source"))
       $("source").textContent =
@@ -112,7 +127,7 @@
             <a class="btn secondary" href="${listUrl}">Xem danh sách</a>
           </div>
           <div class="notice">Đây là báo cáo dự toán từ DT xử lý, chưa phải báo cáo giải ngân đã đối soát. Chỉ tiêu đồng thuận dựa trên dấu X ở cột AU.</div>
-        </section>`;
+        </section>${reportChecks(s)}`;
     }
   }
   function table(rows) {
