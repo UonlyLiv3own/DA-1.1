@@ -75,6 +75,9 @@
     const offset = newFormat ? 1 : 0;
     const col = k => C[k] + (k === "stt" ? 0 : offset);
     if (!txt(raw[4]?.[col("base")]).includes("TỔNG GIÁ TRỊ") || !txt(raw[4]?.[col("consent")]).includes("GHI CHÚ") || txt(raw[6]?.[col("decision")]) !== "Số QĐ") throw Error("Tiêu đề cột không khớp mapping.");
+    const extra = newFormat && txt(raw[6]?.[59]) === "Tổng chi";
+    const handover = newFormat && txt(raw[6]?.[60]) === "Ngày BBBGMB";
+    const meeting = newFormat && txt(raw[6]?.[61]) === "Biên bản làm việc";
     const out = [];
     for (let i = START - 1; i < raw.length; i++) {
       const r = raw[i] || [],
@@ -127,6 +130,12 @@
         bankAmount: money("bankAmount"),
         rewardDate: date(get("rewardDate")),
         rewardPaid: money("rewardPaid"),
+        totalPaid: money("paid") + money("bankAmount") + money("rewardPaid"),
+        reportedPaid: extra && txt(r[59]) !== "" ? num(r[59]) : null,
+        handover: handover ? date(r[60]) : "",
+        meeting: meeting ? date(r[61]) : "",
+        hasHandoverColumn: handover,
+        hasMeetingColumn: meeting,
       });
     }
     if (!out.length)
@@ -146,7 +155,7 @@
       }
     }
     const res = await fetch(
-      (document.body.dataset.root || "") + "data/du-toan.xlsx",
+      (document.body.dataset.root || "") + "data/du-toan.xlsx", {cache:"no-store"},
     );
     if (!res.ok) throw Error("Không tải được data/du-toan.xlsx");
     rows = parse(XLSX.read(await res.arrayBuffer(), { type: "array" }));
@@ -176,7 +185,37 @@
   const sum = (arr, key) => arr.reduce((a, r) => a + (Number(r[key]) || 0), 0);
   const components = r => r.land + r.building + r.trees + r.moving + r.support.reduce((a,b) => a+b,0);
   const hasNumber = v => !/^(?:\s*|[-–—]+|0|n\/?a)$/i.test(txt(v));
+  function dateKey(v) {
+    const m = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(v);
+    if (!m) return null;
+    const d = new Date(+m[3], +m[2]-1, +m[1]);
+    return d.getFullYear() === +m[3] && d.getMonth() === +m[2]-1 && d.getDate() === +m[1] ? +d : null;
+  }
+  function paymentIssues(arr, cutoff) {
+    const limit = cutoff ? dateKey(cutoff.split('-').reverse().join('/')) : null;
+    return arr.flatMap(r => {
+      const issues = [];
+      if (r.totalPaid - r.total >= 1) issues.push('Tổng chi vượt dự toán');
+      if (r.reportedPaid !== null && Math.abs(r.reportedPaid-r.totalPaid)>=1) issues.push('BH khác BC + BE + BG');
+      if (r.rewardPaid-r.reward>=1) issues.push('Chi thưởng vượt dự toán thưởng');
+      for (const [label, amount, day] of [['Kho bạc',r.paid,r.payDate],['Ngân hàng',r.bankAmount,r.bankDate],['Thưởng',r.rewardPaid,r.rewardDate]]) {
+        if (amount !== 0 && !day) issues.push(label+': có tiền, thiếu ngày');
+        if (day && amount === 0) issues.push(label+': có ngày, chưa có tiền');
+        if (day && dateKey(day) === null) issues.push(label+': ngày không hợp lệ');
+        if (limit !== null && dateKey(day) !== null && dateKey(day)>limit) issues.push(label+': sau ngày đối chiếu');
+        if (amount < 0) issues.push(label+': số tiền âm');
+      }
+      return issues.length ? [{id:r.id,row:r.row,issues}] : [];
+    });
+  }
   const stats = (arr) => ({
+    totalPaid: sum(arr,'totalPaid'),
+    bankRecorded: sum(arr,'bankAmount'),
+    paidCount: arr.filter(r=>r.paid>0 || r.bankAmount>0 || r.rewardPaid>0).length,
+    handoverCount: arr.filter(r=>dateKey(r.handover)!==null).length,
+    meetingCount: arr.filter(r=>hasNumber(r.meeting)).length,
+    hasHandoverColumn: arr.some(r=>r.hasHandoverColumn),
+    hasMeetingColumn: arr.some(r=>r.hasMeetingColumn),
     paCount: arr.filter(r => hasNumber(r.pa)).length,
     decisionCount: arr.filter(r => hasNumber(r.decision)).length,
     trees: sum(arr, "trees"),
@@ -209,6 +248,7 @@
       return source;
     },
     stats,
+    paymentIssues,
     num,
     format: (n) => Math.round(n || 0).toLocaleString("vi-VN") + " đ",
     money: (n) => Math.round(n || 0).toLocaleString("vi-VN"),

@@ -273,11 +273,11 @@ tbody tr:hover {
   color: #dbe7fa;
   font-size: 12px;
 }
-.tag#ok {
+.tag.ok {
   background: #154a3d;
   color: #a4f5d4;
 }
-.tag#no {
+.tag.no {
   background: #5a342b;
   color: #ffd0ba;
 }
@@ -390,3 +390,10 @@ body[data-view="report"] .panel.report-check {padding:30px 40px 20px;}
     grid-template-columns: 1fr;
   }
 }
+
+/* Chỉ bỏ bóng bốn khối được yêu cầu ở Tổng quan */
+body[data-view="overview"] .overview-flat {box-shadow:none;}
+.finance-track {height:12px;background:#35445c;border-radius:8px;overflow:hidden;}
+.finance-track > div {height:100%;background:#20b695;}
+.finance-panel .cards {margin-bottom:16px;}
+.tablewrap {overflow-x:auto;}
